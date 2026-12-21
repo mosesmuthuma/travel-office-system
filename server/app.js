@@ -13,14 +13,28 @@ import globalErrorHandler from './middleware/errorMiddleware.js';
 const app = express();
 
 // 1. CORS & Rate Limiting
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  'https://travel-office-client.vercel.app',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:5174',
+  'http://127.0.0.1:5174',
+]
+  .filter(Boolean)
+  .map((url) => url.replace(/\/$/, ''));
+
 app.use(
   cors({
-    origin: [
-      'http://localhost:5173',
-      'http://127.0.0.1:5173',
-      'http://localhost:5174',
-      'http://127.0.0.1:5174',
-    ],
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+      const cleanOrigin = origin.replace(/\/$/, '');
+      const isVercelPreview = /^https:\/\/travel-office-client[a-z0-9-]*\.vercel\.app$/.test(cleanOrigin);
+      if (allowedOrigins.includes(cleanOrigin) || isVercelPreview) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Not allowed by CORS: ${origin}`));
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],

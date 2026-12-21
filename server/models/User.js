@@ -32,9 +32,9 @@ userSchema.methods.matchPassword = async function (enteredPassword) {
 };
 
 // Pre-save hook to hash password (MUST call next() or return next() when NOT modified)
-userSchema.pre('save', async function (next) {
+userSchema.pre('save', async function () {
   if (!this.isModified('password')) {
-    return next ? next() : undefined;
+    return;
   }
 
   const salt = await bcrypt.genSalt(10);

@@ -4,50 +4,55 @@ import Tour from '../models/Tour.js';
 // @route   GET /api/tours
 // @access  Public
 export const getTours = async (req, res) => {
-  try {
-    const { search, minPrice, maxPrice, sort } = req.query;
-    let query = {};
+    try {
+        const { search, minPrice, maxPrice, sort, page = 1, limit = 10 } = req.query;
+        let query = {};
 
-    // Search by title or location (case-insensitive)
-    if (search) {
-      query.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { location: { $regex: search, $options: 'i' } }
-      ];
+        // Search by title or location (case-insensitive)
+        if (search) {
+            query.$or = [
+                { title: { $regex: search, $options: 'i' } },
+                { location: { $regex: search, $options: 'i' } }
+            ];
+        }
+
+        // Price range filtering
+        if (minPrice || maxPrice) {
+            query.price = {};
+            if (minPrice) query.price.$gte = Number(minPrice);
+            if (maxPrice) query.price.$lte = Number(maxPrice);
+        }
+
+        let toursQuery = Tour.find(query);
+
+        // Sorting logic
+        if (sort) {
+            const sortBy = sort.split(',').join(' ');
+            toursQuery = toursQuery.sort(sortBy);
+        } else {
+            toursQuery = toursQuery.sort('-createdAt'); // Default newest first
+        }
+
+        // Pagination Logic
+        const pageNum = parseInt(page, 10);
+        const limitNum = parseInt(limit, 10);
+        const skip = (pageNum - 1) * limitNum;
+
+        toursQuery = toursQuery.skip(skip).limit(limitNum);
+
+        const tours = await toursQuery;
+
+        res.status(200).json({
+            success: true,
+            page: pageNum,
+            limit: limitNum,
+            count: tours.length,
+            data: tours,
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
     }
-
-    // Price range filtering
-    if (minPrice || maxPrice) {
-      query.price = {};
-      if (minPrice) query.price.$gte = Number(minPrice);
-      if (maxPrice) query.price.$lte = Number(maxPrice);
-    }
-
-    let toursQuery = Tour.find(query);
-
-    // Sorting logic
-    if (sort) {
-      const sortBy = sort.split(',').join(' ');
-      toursQuery = toursQuery.sort(sortBy);
-    } else {
-      toursQuery = toursQuery.sort('-createdAt'); // Default newest first
-    }
-
-    const tours = await toursQuery;
-
-    res.status(200).json({
-      success: true,
-      count: tours.length,
-      data: tours,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
 };
-
 // @desc    Get single tour by ID
 // @route   GET /api/tours/:id
 // @access  Public

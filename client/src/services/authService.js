@@ -29,5 +29,6 @@ export const loginUser = async (credentials) => {
 };
 
 export const logoutUser = () => {
+  localStorage.removeItem('user');
   localStorage.removeItem('token');
 };

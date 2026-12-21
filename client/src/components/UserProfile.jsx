@@ -53,56 +53,153 @@ export default function UserProfile() {
     return <div style={{ textAlign: 'center', padding: '3rem', color: '#fff' }}>Loading profile...</div>;
   }
 
-  return (
-    <div style={{ maxWidth: '600px', margin: '2.5rem auto', padding: '1.5rem', color: '#fff' }}>
-      <h2 style={{ textAlign: 'center', marginBottom: '1.5rem' }}>User Profile</h2>
+ return (
+  <div style={{ maxWidth: '720px', margin: '1.5rem auto', padding: '0 1rem' }}>
+    <div
+      style={{
+        background: '#ffffff',
+        border: '1px solid #e2e8f0',
+        borderRadius: '16px',
+        padding: '1.75rem',
+        boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)',
+        color: '#0f172a',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '0.875rem',
+          paddingBottom: '1.25rem',
+          marginBottom: '1.5rem',
+          borderBottom: '1px solid #f1f5f9',
+        }}
+      >
+        <div
+          style={{
+            width: '44px',
+            height: '44px',
+            borderRadius: '9999px',
+            background: '#2563eb',
+            color: '#ffffff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontWeight: 600,
+            fontSize: '0.95rem',
+          }}
+        >
+          {(name || 'M').slice(0, 2).toUpperCase()}
+        </div>
+        <div>
+          <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, color: '#0f172a' }}>
+            User Profile
+          </h2>
+          <p style={{ margin: '0.2rem 0 0', fontSize: '0.875rem', color: '#64748b' }}>
+            Manage your account details and password.
+          </p>
+        </div>
+      </div>
 
-      <div style={{ background: 'rgba(20, 30, 48, 0.9)', padding: '2rem', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.1)' }}>
-        {message && <p style={{ color: '#2ecc71', textAlign: 'center', marginBottom: '1rem', fontWeight: 'bold' }}>{message}</p>}
-        {error && <p style={{ color: '#ff6b6b', textAlign: 'center', marginBottom: '1rem', fontWeight: 'bold' }}>{error}</p>}
+      {message && (
+        <p style={{ color: '#15803d', background: '#f0fdf4', padding: '0.75rem 1rem', borderRadius: '8px', marginBottom: '1rem', fontSize: '0.9rem' }}>
+          {message}
+        </p>
+      )}
+      {error && (
+        <p style={{ color: '#b91c1c', background: '#fef2f2', padding: '0.75rem 1rem', borderRadius: '8px', marginBottom: '1rem', fontSize: '0.9rem' }}>
+          {error}
+        </p>
+      )}
 
-        <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: '1.2rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>Full Name:</label>
-            <input 
-              type="text" 
-              value={name} 
+      <form onSubmit={handleSubmit}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '1.1rem' }}>
+          <div>
+            <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 500, fontSize: '0.875rem', color: '#334155' }}>
+              Full Name
+            </label>
+            <input
+              type="text"
+              value={name}
               onChange={(e) => setName(e.target.value)}
-              style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#111', border: '1px solid #444', color: '#fff', fontSize: '1rem' }}
-              required 
+              required
+              style={{
+                width: '100%',
+                padding: '0.65rem 0.8rem',
+                borderRadius: '10px',
+                border: '1px solid #cbd5e1',
+                background: '#ffffff',
+                color: '#0f172a',
+                fontSize: '0.925rem',
+                boxSizing: 'border-box',
+              }}
             />
           </div>
 
-          <div style={{ marginBottom: '1.2rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>Email Address:</label>
-            <input 
-              type="email" 
-              value={email} 
+          <div>
+            <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 500, fontSize: '0.875rem', color: '#334155' }}>
+              Email Address
+            </label>
+            <input
+              type="email"
+              value={email}
               onChange={(e) => setEmail(e.target.value)}
-              style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#111', border: '1px solid #444', color: '#fff', fontSize: '1rem' }}
-              required 
+              required
+              style={{
+                width: '100%',
+                padding: '0.65rem 0.8rem',
+                borderRadius: '10px',
+                border: '1px solid #cbd5e1',
+                background: '#ffffff',
+                color: '#0f172a',
+                fontSize: '0.925rem',
+                boxSizing: 'border-box',
+              }}
             />
           </div>
+        </div>
 
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>New Password (leave blank to keep current):</label>
-            <input 
-              type="password" 
-              value={password} 
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              style={{ width: '100%', padding: '10px', borderRadius: '6px', background: '#111', border: '1px solid #444', color: '#fff', fontSize: '1rem' }}
-            />
-          </div>
+        <div style={{ marginBottom: '1.4rem' }}>
+          <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 500, fontSize: '0.875rem', color: '#334155' }}>
+            New Password <span style={{ color: '#94a3b8', fontWeight: 400 }}>(leave blank to keep current)</span>
+          </label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
+            style={{
+              width: '100%',
+              padding: '0.65rem 0.8rem',
+              borderRadius: '10px',
+              border: '1px solid #cbd5e1',
+              background: '#ffffff',
+              color: '#0f172a',
+              fontSize: '0.925rem',
+              boxSizing: 'border-box',
+            }}
+          />
+        </div>
 
-          <button 
-            type="submit" 
-            style={{ width: '100%', background: '#00bcd4', color: '#fff', border: 'none', padding: '12px', borderRadius: '6px', fontWeight: 'bold', fontSize: '1rem', cursor: 'pointer' }}
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <button
+            type="submit"
+            style={{
+              background: '#2563eb',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '10px',
+              padding: '0.65rem 1.35rem',
+              fontWeight: 500,
+              fontSize: '0.9rem',
+              cursor: 'pointer',
+            }}
           >
             Update Profile
           </button>
-        </form>
-      </div>
+        </div>
+      </form>
     </div>
-  );
+  </div>
+);
 }

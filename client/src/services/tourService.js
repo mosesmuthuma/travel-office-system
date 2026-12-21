@@ -10,7 +10,7 @@ export const getTours = async (filters = {}) => {
   if (filters.sort) params.append('sort', filters.sort);
 
   const queryString = params.toString();
-  const endpoint = queryString ? `/tours?${queryString}` : '/tours';
+  const endpoint = queryString ? `tours?${queryString}` : 'tours';
 
   const response = await API.get(endpoint);
   return response.data;
@@ -18,12 +18,12 @@ export const getTours = async (filters = {}) => {
 
 // Get single tour details by ID
 export const getTourById = async (id) => {
-  const response = await API.get(`/tours/${id}`);
+  const response = await API.get(`tours/${id}`);
   return response.data;
 };
 
 // Create a booking
 export const createBooking = async (bookingData) => {
-  const response = await API.post('/bookings', bookingData);
+  const response = await API.post('bookings', bookingData);
   return response.data;
 };

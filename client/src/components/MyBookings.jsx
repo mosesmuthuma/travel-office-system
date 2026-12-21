@@ -1,108 +1,212 @@
-import { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Calendar, MapPin, Users, Compass, CheckCircle2, Clock } from 'lucide-react';
 import API from '../services/api';
+import { formatKES } from '../utils/formatCurrency';
 
 export default function MyBookings() {
+  const navigate = useNavigate();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
-  
-  // Guard to prevent React StrictMode from running payment success twice
-  const hasProcessedPayment = useRef(false);
 
   useEffect(() => {
-    const queryParams = new URLSearchParams(window.location.search);
-    if (queryParams.get('success') === 'true' && !hasProcessedPayment.current) {
-      hasProcessedPayment.current = true;
-      handleSuccessfulPayment();
-    }
-  }, []);
-
-  const handleSuccessfulPayment = async () => {
-    try {
-      const pendingTourId = localStorage.getItem('pendingTourId');
-      
-      if (!pendingTourId) {
-        console.log('No pending tour found to book.');
-        return;
+    const fetchBookings = async () => {
+      try {
+        setLoading(true);
+        const res = await API.get('/bookings');
+        const list =
+          res.data?.data?.bookings ||
+          res.data?.bookings ||
+          res.data?.data ||
+          res.data ||
+          [];
+        setBookings(Array.isArray(list) ? list : []);
+      } catch (err) {
+        if (err.response?.status === 401) {
+          navigate('/login');
+          return;
+        }
+        setError(err.response?.data?.message || 'Could not load your bookings.');
+      } finally {
+        setLoading(false);
       }
+    };
 
-      localStorage.removeItem('pendingTourId');
+    fetchBookings();
+  }, [navigate]);
 
-      const res = await API.post('/bookings', {
-        tour: pendingTourId,
-        guests: 1
-      });
-      
-      setMessage('Payment successful! Your confirmation email has been sent.');
-      console.log('Booking created & email sent:', res.data);
-      
-      fetchBookings(); 
-    } catch (err) {
-      console.error('Failed to create booking after payment:', err.response?.data || err.message);
-      setError(err.response?.data?.message || 'Failed to save booking after payment.');
-    }
-  };
-
-  const fetchBookings = async () => {
-    try {
-      const res = await API.get('/bookings');
-      setBookings(res.data.data || []);
-      setError('');
-    } catch (err) {
-      console.error('Failed to fetch bookings:', err);
-      setError(err.response?.data?.message || 'Failed to fetch bookings');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleCancelBooking = async (bookingId) => {
+  const handleDeleteBooking = async (bookingId) => {
     try {
       await API.delete(`/bookings/${bookingId}`);
-      setMessage('Booking cancelled successfully.');
-      fetchBookings();
+      setBookings((prev) =>
+        prev.filter((item) => (item._id || item.id) !== bookingId)
+      );
     } catch (err) {
-      console.error('Failed to cancel booking:', err);
-      setError(err.response?.data?.message || 'Failed to cancel booking');
+      setError(err.response?.data?.message || 'Failed to delete booking.');
     }
   };
 
-  useEffect(() => {
-    fetchBookings();
-  }, []);
-
   return (
-    <div style={{ maxWidth: '800px', margin: '2rem auto', padding: '1rem' }}>
-      <h2>My Bookings</h2>
-      
-      {message && <div style={{ background: '#d4edda', color: '#155724', padding: '10px', marginBottom: '15px', borderRadius: '4px' }}>{message}</div>}
-      {error && <div style={{ background: '#f8d7da', color: '#721c24', padding: '10px', marginBottom: '15px', borderRadius: '4px' }}>{error}</div>}
-      {loading && <p>Loading your bookings...</p>}
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="max-w-5xl mx-auto space-y-6"
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+            My Bookings
+          </h1>
+          <p className="text-sm text-slate-600 mt-0.5">
+            Track your pending and confirmed Kenyan safari, coastal, and mountain reservations in KES.
+          </p>
+        </div>
 
-      {!loading && bookings.length === 0 && (
-        <p>You have no bookings yet.</p>
+        <button
+          type="button"
+          onClick={() => navigate('/tours')}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 cursor-pointer"
+        >
+          <Compass className="w-4 h-4" />
+          <span>Explore Kenyan Tours</span>
+        </button>
+      </div>
+
+      {loading && (
+        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-600">
+          Loading your bookings...
+        </div>
       )}
 
-      <div style={{ display: 'grid', gap: '1rem', marginTop: '1rem' }}>
-        {bookings.map((booking, index) => (
-          <div key={booking._id || index} style={{ border: '1px solid #ddd', padding: '1.2rem', borderRadius: '8px', display: 'flex', flexDirection: 'column', gap: '10px', background: 'rgba(255, 255, 255, 0.05)' }}>
-            <div>
-              <h3 style={{ margin: '0 0 5px 0' }}>{booking?.tour?.title || 'Tour'}</h3>
-                 <p style={{ margin: '4px 0' }}>Location: {booking?.tour?.location || 'N/A'}</p>
-                 <p style={{ margin: '4px 0' }}>Date: {booking?.tour?.startDate ? new Date(booking.tour.startDate).toLocaleDateString() : 'TBD'}</p>
-                 <p style={{ margin: '4px 0' }}>Guests: {booking?.guests}</p>
-                 <p style={{ margin: '4px 0' }}>Total Price: ${booking?.totalPrice}</p>
-            </div>
-            <button 
-              onClick={() => handleCancelBooking(booking._id)}
-              style={{ background: '#dc3545', color: 'white', border: 'none', padding: '8px 14px', borderRadius: '4px', cursor: 'pointer', alignSelf: 'flex-start', fontWeight: 'bold' }}
-            >
-              Cancel Booking
-            </button>
-          </div>
-        ))}
-      </div>
-    </div>
+      {!loading && error && (
+        <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-sm font-medium text-rose-700">
+          {error}
+        </div>
+      )}
+
+      {!loading && !error && bookings.length === 0 && (
+        <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+          <h2 className="text-lg font-bold text-slate-900">No bookings yet</h2>
+          <p className="text-sm text-slate-600">
+            Browse Kenyan tour packages and select a tour to see your reservations here.
+          </p>
+        </div>
+      )}
+
+      {!loading && !error && bookings.length > 0 && (
+        <div className="space-y-4">
+          {bookings.map((booking, idx) => {
+            const tourObj =
+              typeof booking.tour === 'object' && booking.tour ? booking.tour : {};
+            const title = tourObj.title || booking.tourTitle || 'Kenyan Tour Package';
+            const locationName = tourObj.location || booking.location || 'Kenya';
+            const guestsCount = booking.guests || booking.quantity || 1;
+            const unitPrice = Number(tourObj.price || booking.price || 0);
+            const totalAmount = Number(
+              booking.totalPrice || booking.totalAmount || unitPrice * guestsCount
+            );
+            const status = booking.status || 'pending';
+            const isPending = String(status).toLowerCase().includes('pend');
+            const dateLabel = booking.createdAt
+              ? new Date(booking.createdAt).toLocaleDateString('en-KE', {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                })
+              : 'Recent';
+            const bookingId = booking._id || booking.id;
+
+            return (
+              <div
+                key={bookingId || idx}
+                className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h2 className="text-base font-bold text-slate-900">{title}</h2>
+                    <span
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                        isPending
+                          ? 'bg-amber-50 text-amber-700'
+                          : 'bg-emerald-50 text-emerald-700'
+                      }`}
+                    >
+                      {isPending ? (
+                        <Clock className="w-3 h-3" />
+                      ) : (
+                        <CheckCircle2 className="w-3 h-3" />
+                      )}
+                      {status}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600">
+                    <span className="inline-flex items-center gap-1 font-medium text-blue-700">
+                      <MapPin className="w-3.5 h-3.5" />
+                      {locationName}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Users className="w-3.5 h-3.5 text-slate-500" />
+                      {guestsCount} {guestsCount === 1 ? 'Guest' : 'Guests'}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                      {dateLabel}
+                    </span>
+                    {booking.paymentMethod && (
+                      <span className="uppercase font-semibold text-slate-700">
+                        {booking.paymentMethod}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="sm:text-right shrink-0">
+                  <span className="block text-xs text-slate-500">
+                    {isPending ? 'Amount Due' : 'Total Paid'}
+                  </span>
+                  <span className="text-lg font-extrabold text-slate-900">
+                    {formatKES(totalAmount)}
+                  </span>
+
+                  {bookingId && (
+                    <div className="mt-2 flex flex-wrap sm:justify-end items-center gap-2">
+                      {isPending && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            localStorage.setItem('pendingBookingId', bookingId);
+                            if (tourObj._id) {
+                              localStorage.setItem('pendingTourId', tourObj._id);
+                            }
+                            localStorage.setItem('pendingGuests', String(guestsCount));
+                            navigate('/checkout', {
+                              state: { tour: tourObj, guests: guestsCount, bookingId },
+                            });
+                          }}
+                          className="inline-flex items-center px-3 py-1 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 cursor-pointer"
+                        >
+                          Complete Payment
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteBooking(bookingId)}
+                        className="inline-flex items-center px-3 py-1 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </motion.div>
   );
 }

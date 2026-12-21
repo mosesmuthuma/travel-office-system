@@ -1,76 +1,90 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import dns from 'dns';
-import Tour from './models/Tours.js';
+import Tour from './models/Tour.js';
 
 // Force Node to use Google DNS for MongoDB Atlas SRV lookup
 dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 dotenv.config();
-
 const sampleTours = [
   {
-    title: 'Maasai Mara Safari Adventure',
-    description: 'Witness the iconic Great Migration, endless savanna grasslands, and majestic wildlife in world-renowned game reserves.',
-    price: 450,
-    image: 'https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=600&q=80',
+    title: 'Maasai Mara National Reserve',
+    description: 'Witness the iconic Great Migration, endless savanna grasslands, and majestic wildlife.',
+    price: 45000,
+    duration: 3,
+    location: 'Maasai Mara National Reserve',
+    image: 'https://plus.unsplash.com/premium_photo-1664302652203-238526cd24fe?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8bWFhc2FpJTIwbWFyYXxlbnwwfHwwfHx8MA%3D%3D'
   },
   {
     title: 'Diani Beach Getaway',
-    description: 'Relax on powder-white sands, swim in warm turquoise waters, and enjoy camel rides along Kenya south coast paradise.',
-    price: 300,
-    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80',
+    description: 'Relax on powder-white sands, swim in warm turquoise waters, and enjoy camel rides.',
+    price: 34000,
+    duration: 4,
+    location: 'Diani Beach, Ukunda',
+    image: 'https://images.unsplash.com/photo-1667935837291-1dc178866251?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8ZGlhbmklMjBiZWFjaHxlbnwwfHwwfHx8MA%3D%3D'
   },
   {
     title: 'Mount Kenya Trekking Expedition',
-    description: 'Challenge yourself on a guided multi-day trek through breathtaking alpine flora, glacial lakes, and rugged mountain peaks.',
-    price: 520,
-    image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80',
+    description: 'Challenge yourself on a guided multi-day trek through breathtaking alpine flora, glaciers, and peaks.',
+    price: 32000,
+    duration: 5,
+    location: 'Mount Kenya National Park',
+    image: 'https://media.istockphoto.com/id/172311128/photo/to-the-top.webp?a=1&b=1&s=612x612&w=0&k=20&c=_JOLa3QMlonl8q06HC4PMP-ARprKyfghvFf3s57A7XE='
   },
   {
     title: 'Amboseli Elephant & Kilimanjaro View',
-    description: 'Capture unforgettable photos of free-roaming giant elephant herds with the majestic, snow-capped Mount Kilimanjaro backdrop.',
-    price: 380,
-    image: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=600&q=80',
+    description: 'Capture unforgettable photos of free-roaming giant elephant herds with the majestic Mount Kilimanjaro backdrop.',
+    price: 38000,
+    duration: 2,
+    location: 'Amboseli National Park',
+    image: 'https://images.unsplash.com/photo-1740928507912-761151fc1a61?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8YW1ib3NlbGklMjBuYXRpb25hbCUyMHBhcmt8ZW58MHx8MHx8fDA%3D'
   },
   {
-    title: 'Lake Nakuru Flamingo & Rhino Sanctuary',
-    description: 'Discover vibrant shores covered in seasonal flamingos, rare white and black rhinos, and scenic baboon cliff viewpoints.',
-    price: 250,
-    image: 'https://images.unsplash.com/photo-1534567153574-2b12153a87f0?auto=format&fit=crop&w=600&q=80',
+    title: 'Samburu National Reserve Safari',
+    description: 'Explore the rugged northern frontier and spot unique wildlife species native to the arid savannah.',
+    price: 41000,
+    duration: 3,
+    location: 'Samburu County',
+    image: 'https://media.istockphoto.com/id/2234003834/photo/african-elephant-making-river-crossing.webp?a=1&b=1&s=612x612&w=0&k=20&c=ShWCVRTIKlZPsPEQRsKcVUTQiwGsFCPIyY2ja8UVXHk='
   },
   {
-    title: 'Tsavo West Wilderness & Mzima Springs',
-    description: 'Explore dramatic volcanic landscapes, natural crystal-clear underwater fish viewing chambers, and red soil elephant herds.',
-    price: 410,
-    image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',
+    title: 'Tsavo East & West Adventure',
+    description: 'Discover the vast red elephants, roaring lions, and the dramatic subterranean Mzima Springs.',
+    price: 55400,
+    duration: 4,
+    location: 'Tsavo National Park',
+    image: 'https://images.unsplash.com/photo-1732548314474-2aff3b4e8e55?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8dHNhdm98ZW58MHx8MHx8fDA%3D'
   },
   {
-    title: 'Lamu Island Swahili Heritage Tour',
-    description: 'Step back in time in Kenya oldest inhabited Swahili town. Walk car-free stone alleyways and sail on traditional wooden dhows.',
-    price: 340,
-    image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80',
+    title: 'Lake Nakuru Flamingo & Rhino Tour',
+    description: 'Marvel at the breathtaking pink shores filled with flamingos and sanctuaries protecting endangered rhinos.',
+    price: 27500,
+    duration: 2,
+    location: 'Lake Nakuru National Park',
+    image: 'https://images.unsplash.com/photo-1623745494461-c5afa6f6e507?q=80&w=1176&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'
   },
   {
-    title: 'Lake Naivasha & Hell’s Gate Cycling',
-    description: 'Cycle alongside zebras and giraffes through dramatic gorges, followed by a serene boat safari among hippos on Lake Naivasha.',
-    price: 210,
-    image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=600&q=80',
-  },
+    title: 'Watamu Marine Park Snorkeling',
+    description: 'Dive into crystal-clear waters to explore vibrant coral reefs, tropical fish, and sea turtles.',
+    price: 34000,
+    duration: 3,
+    location: 'Watamu, Kilifi',
+    image: 'https://media.istockphoto.com/id/1082542346/photo/heron-island-great-barrier-reef-australia.webp?a=1&b=1&s=612x612&w=0&k=20&c=5mgLIlbU17Cm9XHh7fMAehIBTGCpUfioBQ00Qb4qhco='
+  }
 ];
-
 const seedDB = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI || process.env.DATABASE_URL);
     console.log('MongoDB Connected for Seeding...');
 
-    await Tour.deleteMany({});
+    await Tour.deleteMany();
     await Tour.insertMany(sampleTours);
-
-    console.log('Database successfully seeded with 8 professional tours!');
+    console.log('Database Seeded Successfully! 🌱');
+    
     process.exit();
-  } catch (error) {
-    console.error('Error seeding database:', error);
+  } catch (err) {
+    console.error('Tour seeding failed', err);
     process.exit(1);
   }
 };

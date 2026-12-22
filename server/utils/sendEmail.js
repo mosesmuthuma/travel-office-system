@@ -1,30 +1,40 @@
-import nodemailer from 'nodemailer';
-
 const sendEmail = async (options) => {
-  try {
-    const transporter = nodemailer.createTransport({
-      service: process.env.EMAIL_SERVICE,
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
+  const apiKey = process.env.RESEND_API_KEY;
+  const from =
+    process.env.EMAIL_FROM ||
+    (process.env.EMAIL_USER
+      ? `Travel Office System <${process.env.EMAIL_USER}>`
+      : 'Travel Office System <onboarding@resend.dev>');
 
-    const mailOptions = {
-      from: `"Travel Office System" <${process.env.EMAIL_USER}>`,
-      to: options.email,
+  if (!apiKey) {
+    throw new Error('RESEND_API_KEY is not configured');
+  }
+
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from,
+      to: [options.email],
       subject: options.subject,
       text: options.message,
       html: options.html,
-    };
+    }),
+  });
 
-    const info = await transporter.sendMail(mailOptions);
-    console.log('Email sent successfully: %s', info.messageId);
-    return info;
-  } catch (error) {
-    console.error('Email sending failed:', error.message);
-    return null;
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const message = data?.message || `HTTP ${response.status}`;
+    console.error('Email sending failed:', message);
+    throw new Error(message);
   }
+
+  console.log('Email sent successfully:', data.id);
+  return data;
 };
 
 export default sendEmail;

@@ -83,17 +83,15 @@ export const stripeWebhook = async (req, res) => {
           booking.paymentStatus = 'paid';
           await booking.save();
 
-          if (booking.user?.email) {
-            try {
-              await sendEmail({
-                email: booking.user.email,
-                subject: `Booking Confirmed: ${booking.tour?.title || 'Tour'}`,
-                message: `Your booking (${booking._id}) for ${booking.guests} guest(s) is confirmed.`,
-              });
-            } catch (mailError) {
-              console.error('Confirmation email failed:', mailError.message);
-            }
-          }
+         if (booking.user?.email) {
+  sendEmail({
+    email: booking.user.email,
+    subject: `Booking Confirmed: ${booking.tour?.title || 'Tour'}`,
+    message: `Your booking (${booking._id}) for ${booking.guests} guest(s) is confirmed.`,
+  }).catch((mailError) => {
+    console.error('Confirmation email failed:', mailError.message);
+  });
+}
         }
       }
     }
